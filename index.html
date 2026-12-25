@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaCorp CTO · 信息安全架构决策树</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-shell">
+    <!-- 顶部 CTO 指挥栏 -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-icon">🌳</div>
+        <div>
+          <div class="brand-row">
+            <h1 id="app-title">NovaCorp CTO · 架构决策树</h1>
+            <span class="course-pill">V2 Decision Tree</span>
+          </div>
+          <p id="app-subtitle" class="subtitle">扮演初创公司 CTO · 沿着知识树逐层选型，亲眼见证攻防因果</p>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-box">
+          <span class="hud-label" data-i18n="resolvedLabel">已化解风险</span>
+          <strong id="hud-resolved" class="hud-val budget-val">0 / 9</strong>
+        </div>
+        <div class="score-widget">
+          <div class="score-meta">
+            <span class="hud-label" data-i18n="securityScore">架构防御度</span>
+            <span id="security-pct" class="score-value">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="security-bar" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="hud-box">
+          <span id="rank-badge" class="rank-pill">实习 CTO</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-roadmap" class="btn btn-outline">🗺️ <span data-i18n="roadmapBtn">全景树</span></button>
+        <button id="btn-calc-drill" class="btn btn-soft-blue">🧮 <span data-i18n="calcDrillBtn">计算训练</span></button>
+        <div class="segmented" role="group">
+          <button id="seg-zh" class="seg-btn active" data-lang="zh">双语对照</button>
+          <button id="seg-en" class="seg-btn" data-lang="en">纯英实战</button>
+        </div>
+        <button id="btn-help" class="icon-btn" title="玩法攻略">?</button>
+        <button id="btn-reset" class="icon-btn" title="重置进度">↺</button>
+      </div>
+    </header>
+
+    <!-- 主体：左侧 6 大 CTO 业务挑战 + 右侧逐层决策树舞台 -->
+    <main class="main-grid">
+      <aside class="panel glass sidebar-panel">
+        <div class="panel-header">
+          <h2 data-i18n="missionListTitle">CTO 核心架构任务</h2>
+          <p class="muted" data-i18n="missionListHint">共 6 大真实业务挑战，顺着决策树逐层选型并迎战黑客</p>
+        </div>
+        <div id="mission-list" class="mission-list"></div>
+      </aside>
+
+      <section class="panel glass stage-panel">
+        <!-- 欢迎屏 -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-badge">NovaCorp Security Architecture</div>
+          <h3 data-i18n="welcomeTitle">欢迎上任 CTO！你手握 $100K 预算，请为公司搭建安全防线</h3>
+          <p data-i18n="welcomeDesc">不再平铺刷题！面对每一项业务需求，你将沿着知识树一层层往下做决策（例如：对称 vs 非对称 → 古典 vs 流 vs 分组 → DES/3DES/AES → 5 种工作模式）。无论选对还是走入死胡同，都会给出全面的优缺点剖析，并实时发动黑客攻击检验你的防线！</p>
+          <button id="btn-start-m1" class="btn btn-primary btn-lg">▶ <span data-i18n="startM1">开始挑战 1：批量加密 10GB 财务流水</span></button>
+        </div>
+
+        <!-- 决策树舞台 -->
+        <div id="tree-stage" class="hidden">
+          <!-- 业务需求头部 -->
+          <div class="mission-banner">
+            <div class="banner-top">
+              <div class="badge-row">
+                <span id="m-id" class="qid-pill">M1</span>
+                <span id="m-props"></span>
+                <span id="m-dept" class="dept-pill">🏢 财务部</span>
+              </div>
+              <span id="m-status" class="status-pill">探索中</span>
+            </div>
+            <h2 id="m-title"></h2>
+            <p id="m-req" class="mission-req"></p>
+          </div>
+
+          <!-- 多步串联接力条（仅 M2–M8 多阶段任务显示） -->
+          <div id="stage-bar" class="stage-bar hidden"></div>
+
+          <!-- 实时决策路径面包屑（可随时点任意一层回退换分支！） -->
+          <div class="breadcrumb-bar">
+            <span class="bc-prefix" data-i18n="pathLabel">决策路径：</span>
+            <div id="breadcrumb-trail" class="bc-trail"></div>
+          </div>
+
+          <!-- 当前层级的全面优缺点反馈卡片（选择后立即展示） -->
+          <div id="decision-feedback" class="decision-feedback hidden"></div>
+
+          <!-- 当前层级的分支选项卡片（每屏只做 1 层清晰决策） -->
+          <div id="branch-section">
+            <div class="layer-header">
+              <span id="layer-badge" class="layer-badge">第 1 层决策</span>
+              <h3 id="layer-prompt"></h3>
+            </div>
+            <div id="branch-cards" class="branch-cards"></div>
+          </div>
+
+          <!-- 终点：先实操 → 再同事答辩 → 最后上线迎战黑客揭晓成败 -->
+          <div id="leaf-section" class="hidden">
+            <div class="leaf-tabs">
+              <button class="leaf-tab active" data-ltab="lab">🔧 <span data-i18n="tabLab">1. 亲手加密 / 实操</span></button>
+              <button class="leaf-tab" data-ltab="qa">💬 <span data-i18n="tabQA">2. 同事请教答辩</span></button>
+              <button class="leaf-tab" data-ltab="attack">⚡ <span data-i18n="tabAttack">3. 上线迎战黑客</span></button>
+            </div>
+            <div id="leaf-lab-pane" class="leaf-pane"></div>
+            <div id="leaf-qa-pane" class="leaf-pane hidden"></div>
+            <div id="leaf-attack-pane" class="leaf-pane hidden"></div>
+          </div>
+
+          <div class="stage-footer">
+            <button id="btn-step-back" class="btn btn-outline"><span data-i18n="stepBack">← 退回上一层换条路试试</span></button>
+            <button id="btn-next-mission" class="btn btn-primary"><span data-i18n="nextMission">下一项风险挑战 →</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 弹窗：全景知识树 -->
+  <div id="modal-roadmap" class="modal hidden">
+    <div class="modal-card modal-lg glass-modal">
+      <div class="modal-header">
+        <h2>🗺️ <span data-i18n="roadmapTitle">COMP607 全景架构知识树 (CIA & RAF)</span></h2>
+        <button class="icon-btn modal-close" data-close="modal-roadmap">✕</button>
+      </div>
+      <div id="roadmap-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗：计算训练 -->
+  <div id="modal-drill" class="modal hidden">
+    <div class="modal-card modal-lg glass-modal">
+      <div class="modal-header">
+        <h2>🧮 <span data-i18n="drillTitle">密码学手算训练台（Caesar / Vigenère / DH / RSA）</span></h2>
+        <button class="icon-btn modal-close" data-close="modal-drill">✕</button>
+      </div>
+      <div class="drill-tabs">
+        <button class="drill-tab active" data-drill="caesar">Caesar</button>
+        <button class="drill-tab" data-drill="vigenere">Vigenère</button>
+        <button class="drill-tab" data-drill="dh">Diffie-Hellman</button>
+        <button class="drill-tab" data-drill="rsa">RSA Keygen</button>
+        <button class="drill-tab" data-drill="raid5">RAID 5 XOR</button>
+        <button class="drill-tab" data-drill="rpo">RPO / RTO</button>
+      </div>
+      <div id="drill-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗：攻略 -->
+  <div id="modal-help" class="modal hidden">
+    <div class="modal-card modal-md glass-modal">
+      <div class="modal-header">
+        <h2>? <span data-i18n="guideTitle">CTO 决策树 · 玩法说明</span></h2>
+        <button class="icon-btn modal-close" data-close="modal-help">✕</button>
+      </div>
+      <div id="help-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="tree-data.js"></script>
+  <script src="tree-labs.js"></script>
+  <script src="tree-app.js"></script>
+</body>
+</html>
